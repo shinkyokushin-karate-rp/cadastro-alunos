@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBAM | Cadastro e Avaliação de Alunos</title>
+<style>
+:root{--bg:#0b0d10;--panel:#15191f;--panel2:#1c222b;--line:#303844;--red:#c62828;--orange:#d96b27;--white:#f4f5f7;--muted:#aab2bd;--green:#269568}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Arial,Helvetica,sans-serif}
+header{background:linear-gradient(115deg,#08090b,#202630);border-bottom:3px solid var(--red);padding:22px clamp(16px,4vw,48px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:66px;height:66px;border:2px solid var(--orange);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;letter-spacing:1px;background:#111}
+.brand h1{font-size:clamp(20px,3vw,29px);margin:0;letter-spacing:1.5px}.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.wrap{max-width:1400px;margin:auto;padding:24px clamp(14px,3vw,36px) 50px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+input,select,textarea{width:100%;background:#0f1318;border:1px solid var(--line);border-radius:8px;color:var(--white);padding:11px 12px;font:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #b83b3b;border-color:var(--red)}
+.search{flex:1;min-width:220px}.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer;color:white;background:var(--red)}.btn:hover{filter:brightness(1.15)}.btn.secondary{background:#343d49}.btn.orange{background:#a94d1e}.btn.danger{background:#742b2b}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+.stat,.panel,.student{background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.stat{padding:14px 17px}.stat small{color:var(--muted);display:block}.stat strong{font-size:25px}
+.layout{display:block}.layout>section:first-child{margin-bottom:24px}.layout>section:last-child{width:100%}
+.panel{padding:18px}.panel h2{font-size:18px;margin:0 0 15px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;color:#c7cdd5;font-size:12px;font-weight:700;margin:0 0 5px}
+.section{grid-column:1/-1;color:#f0a16c;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--line);padding:9px 0 5px;margin-top:4px}
+small.hint{color:var(--muted);font-size:11px}
+.examgrid{display:grid;grid-template-columns:1fr 90px;gap:7px 10px;align-items:center}.examgrid label{margin:0;font-size:13px}.examgrid input{padding:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.cardshead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.cardshead h2{margin:0;font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:13px}
+.student{padding:16px;position:relative;overflow:hidden}.student:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.student h3{font-size:16px;margin:0 0 3px}.muted{color:var(--muted);font-size:12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0}.pill{background:#292f39;border:1px solid #3a4350;padding:4px 8px;border-radius:20px;font-size:11px}
+.student .detail{font-size:13px;color:#d7dce2;margin:5px 0}.student .cardactions{display:flex;gap:7px;margin-top:13px}.cardactions button{flex:1;padding:8px;font-size:12px}
+.empty{border:1px dashed #48515e;border-radius:12px;padding:28px;text-align:center;color:var(--muted);grid-column:1/-1}
+.examlist{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.examlist-title{display:block;font-size:13px;letter-spacing:.5px;color:#f0a16c;margin-bottom:10px}
+.examitem{background:linear-gradient(145deg,#111820,#171e27);border:1px solid #394553;border-radius:13px;padding:13px;margin-top:10px;font-size:12px;box-shadow:0 4px 12px #0003}
+.examhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #303a46}
+.examhead strong{color:#fff;font-size:13px}
+.exam-grade{display:inline-block;background:#263442;border:1px solid #526274;border-radius:20px;padding:4px 9px;color:#f2c19f;font-weight:700}
+.exam-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.exam-metric{background:#0c1117;border:1px solid #303b47;border-radius:9px;padding:9px}
+.exam-metric small{display:block;color:#9da8b5;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+.exam-metric b{display:block;font-size:15px;margin-top:3px;color:#fff}
+.exam-metric.approved b{color:#62d6a0}.exam-metric.rejected b{color:#ff8585}
+.exam-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin-top:9px}
+.exam-score{background:#222b35;border:1px solid #354250;border-radius:7px;padding:6px 8px;color:#dce2e9;display:flex;justify-content:space-between;gap:6px}
+.exam-score b{color:#f3ad78;white-space:nowrap}
+.examnotes{color:#c3cad3;margin-top:9px;padding:8px 10px;background:#0c1117;border-radius:8px;white-space:pre-wrap;border-left:2px solid var(--orange)}
+footer{text-align:center;color:#7f8996;font-size:11px;padding:25px}
+.hidden{display:none!important}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.stats{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.field.full,.section{grid-column:1}.examgrid{grid-template-columns:1fr 78px}}
+
+/* TEMA CLARO + CABEÇALHO COM TRÊS LOGOTIPOS */
+:root{--bg:#f3f5f8;--panel:#ffffff;--panel2:#f7f8fa;--line:#d8dee7;--red:#b51f2b;--orange:#c96a2b;--white:#202630;--muted:#657080;--green:#168653}
+body{background:#f3f5f8;color:#202630}
+header{background:#fff;border-bottom:3px solid #b51f2b;padding:14px clamp(12px,3vw,38px);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:18px;box-shadow:0 2px 10px #18223012}
+.header-logo{display:flex;align-items:center;min-width:0;height:104px}
+.header-logo.left{justify-content:flex-start}.header-logo.center{justify-content:center}.header-logo.right{justify-content:flex-end}
+.header-logo img{display:block;max-width:100%;max-height:88px;width:auto;height:auto;object-fit:contain}
+.header-logo.center img{max-height:100px}
+.brand{grid-column:1/-1;text-align:center;padding:0 0 4px}
+.brand h1{color:#18212c}.brand p{color:#657080}
+input,select,textarea{background:#fff;border-color:#cbd3de;color:#202630}
+input::placeholder{color:#8993a1}
+.stat,.panel,.student{background:#fff;border-color:#d8dee7;box-shadow:0 3px 12px #1b273512}
+.stat small,.muted,.hint{color:#657080}.stat strong{color:#18212c}
+.panel h2{color:#202630;border-color:#e1e5eb}
+label{color:#3f4a58}.section{color:#a84d20;border-color:#e1e5eb}
+.examitem{background:#f8fafc;border-color:#d7dee7;box-shadow:0 2px 7px #1822300c}
+.examhead{border-color:#e0e5ec}.examhead strong{color:#202630}
+.exam-grade{background:#eef3f8;border-color:#cbd5e1;color:#334155}
+.exam-metric{background:#fff;border-color:#d8dee7}.exam-metric small{color:#657080}.exam-metric b{color:#202630}
+.exam-scores{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+.exam-score{background:#f1f4f8;border-color:#dce2e9;color:#344052}.exam-score b{color:#a84d20}
+.examnotes{color:#465263;background:#f3f5f8;border-left-color:#c96a2b}
+.pill{background:#f0f3f7;border-color:#d8dee7;color:#465263}
+.student .detail{color:#465263}
+.empty{border-color:#b8c2cf;color:#657080}
+.btn.secondary{background:#596575}.btn.danger{background:#a83232}
+footer{color:#778292}
+@media(max-width:600px){header{grid-template-columns:1fr 1fr;gap:8px}.header-logo{height:72px}.header-logo img{max-height:62px}.header-logo.center{grid-column:1/-1;grid-row:1;justify-content:center}.header-logo.left{grid-column:1;grid-row:2;justify-content:center}.header-logo.right{grid-column:2;grid-row:2;justify-content:center}.brand{grid-column:1/-1;grid-row:3}.brand h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-logo left"><img src="WKO.png" alt="Logotipo WKO"></div>
+  <div class="header-logo center"><img src="shinkyokushin.png" alt="Logotipo Shinkyokushin"></div>
+  <div class="header-logo right"><img src="LOGO_RIBEIRAO PIRES.png" alt="Logotipo Ribeirão Pires"></div>
+  <div class="brand"><h1>CADASTRO DE ALUNOS</h1><p>Instituto Brasileiro de Artes Marciais · Gestão de alunos e exames</p></div>
+</header>
+<main class="wrap">
+  <div class="toolbar">
+    <input id="busca" class="search" placeholder="Consultar por nome, CBKC ou graduação..." oninput="render()">
+    <button class="btn secondary" onclick="exportar()">Exportar backup</button>
+    <button class="btn secondary" onclick="document.getElementById('arquivo').click()">Importar backup</button>
+    <input id="arquivo" type="file" accept="application/json" class="hidden" onchange="importar(event)">
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Total de alunos</small><strong id="total">0</strong></div>
+    <div class="stat"><small>Exames registrados</small><strong id="exames">0</strong></div>
+    <div class="stat"><small>Aprovados</small><strong id="aprovados">0</strong></div>
+  </div>
+  <div class="layout">
+    <section class="panel">
+      <h2 id="formTitle">Novo aluno</h2>
+      <form id="alunoForm">
+        <input type="hidden" id="editId">
+        <div class="formgrid">
+          <div class="field full"><label for="cbkc">Nº da CBKC</label><input id="cbkc" placeholder="Número de registro"></div>
+          <div class="field full"><label for="nome">Nome completo *</label><input id="nome" required placeholder="Nome completo do aluno"></div>
+          <div class="field"><label for="inicio">Data que iniciou o treino</label><input id="inicio" type="date"></div>
+          <div class="field"><label for="peso">Peso (kg)</label><input id="peso" type="number" min="0" step="0.1" placeholder="Ex.: 65,5"></div>
+          <div class="field"><label>Tempo de treino</label><input id="tempo" readonly placeholder="Calculado pela data inicial"><small class="hint">Calculado automaticamente.</small></div>
+          <div class="field"><label for="faixa">Faixa atual</label><select id="faixa"><option value="">Selecione a faixa atual</option><optgroup label="Branca"><option>Branca — 11º Kyu</option></optgroup><optgroup label="Laranja"><option>Laranja — 10º Kyu</option><option>Laranja — 9º Kyu</option></optgroup><optgroup label="Azul"><option>Azul — 8º Kyu</option><option>Azul — 7º Kyu</option></optgroup><optgroup label="Amarela"><option>Amarela — 6º Kyu</option><option>Amarela — 5º Kyu</option></optgroup><optgroup label="Verde"><option>Verde — 4º Kyu</option><option>Verde — 3º Kyu</option></optgroup><optgroup label="Marrom"><option>Marrom — 2º Kyu</option><option>Marrom — 1º Kyu</option></optgroup></select></div>
+          <div class="field"><label for="tamanho">Tamanho da faixa</label><select id="tamanho"><option value="">Selecione</option><option>180 cm</option><option>200 cm</option><option>220 cm</option><option>240 cm</option><option>260 cm</option><option>280 cm</option><option>300 cm</option><option>Outro</option></select></div>
+          <div class="section">Registro de exame</div>
+          <div class="field"><label for="dataExame">Data do exame</label><input id="dataExame" type="date"></div>
+          <div class="field"><label for="graduacao">Graduação em avaliação</label><select id="graduacao"><option value="">Selecione a graduação para o exame</option><optgroup label="Branca"><option>Branca — 11º Kyu</option></optgroup><optgroup label="Laranja"><option>Laranja — 10º Kyu</option><option>Laranja — 9º Kyu</option></optgroup><optgroup label="Azul"><option>Azul — 8º Kyu</option><option>Azul — 7º Kyu</option></optgroup><optgroup label="Amarela"><option>Amarela — 6º Kyu</option><option>Amarela — 5º Kyu</option></optgroup><optgroup label="Verde"><option>Verde — 4º Kyu</option><option>Verde — 3º Kyu</option></optgroup><optgroup label="Marrom"><option>Marrom — 2º Kyu</option><option>Marrom — 1º Kyu</option></optgroup></select></div>
+          <div class="field full"><label>Notas (preencha os critérios avaliados)</label><div class="examgrid" id="notas"></div></div>
+          <div class="field full"><label for="media">Média do exame</label><input id="media" readonly value="—" aria-live="polite"><small class="hint">Média calculada automaticamente com as notas numéricas preenchidas.</small></div>
+          <div class="field"><label for="aprovacao">Aprovação geral</label><select id="aprovacao"><option value="">Não informado</option><option>SIM</option><option>NÃO</option><option>OBSERVAÇÃO</option></select></div>
+          <div class="field"><label for="obs">Observações</label><input id="obs" placeholder="Observações do exame"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit">Salvar aluno</button>
+          <button class="btn secondary" type="button" onclick="limpar()">Limpar</button>
+        </div>
+        <p class="muted">Ao editar um aluno e preencher a data do exame, um novo registro será acrescentado ao histórico. Os dados ficam salvos neste navegador.</p>
+      </form>
+    </section>
+    <section>
+      <div class="cardshead"><h2>Alunos cadastrados</h2><span class="muted" id="contador">0 registros</span></div>
+      <div id="cards" class="cards"></div>
+    </section>
+  </div>
+</main>
+<footer>Cadastro local · Faça backups periódicos para preservar seus registros.</footer>
+<script>
+const criterios=['Escrito','Kihon','Idogueiko','Kata','Gakofu Geri','Flexões','Agachamentos','Abdominais','Bananeira','Tobi Yoko Geri','Kumite','Ippon Kumite','Gohon Geri','Oyo'];
+const KEY='ibam_alunos_v1';
+let alunos=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);
+$('notas').innerHTML=criterios.map((n,i)=>`<label for="nota${i}">${i+1}. ${n}</label><input id="nota${i}" type="text" inputmode="decimal" placeholder="Nota" oninput="atualizarMedia()">`).join('');
+function salvar(){localStorage.setItem(KEY,JSON.stringify(alunos))}
+function calcularMedia(){const valores=criterios.map((_,i)=>$('nota'+i).value.trim().replace(',','.')).filter(v=>v!==''&&Number.isFinite(Number(v))).map(Number);return valores.length?valores.reduce((a,b)=>a+b,0)/valores.length:null}
+function atualizarMedia(){const m=calcularMedia();$('media').value=m===null?'—':m.toFixed(2).replace('.',',')+' ('+criterios.filter((_,i)=>$('nota'+i).value.trim()!==''&&Number.isFinite(Number($('nota'+i).value.trim().replace(',','.')))).length+' notas)'}
+function tempoTreino(data){if(!data)return '';let d=new Date(data+'T12:00:00');if(isNaN(d))return '';let hoje=new Date();let anos=hoje.getFullYear()-d.getFullYear(),meses=hoje.getMonth()-d.getMonth();if(hoje.getDate()<d.getDate())meses--;if(meses<0){anos--;meses+=12}return (anos?anos+' ano(s) ':'')+meses+' mês(es)'}
+$('inicio').addEventListener('change',()=>{$('tempo').value=tempoTreino($('inicio').value)});
+function limpar(){ $('alunoForm').reset();$('editId').value='';$('tempo').value='';criterios.forEach((_,i)=>$('nota'+i).value='');$('media').value='—';$('formTitle').textContent='Novo aluno'}
+$('alunoForm').addEventListener('submit',e=>{
+ e.preventDefault();let id=$('editId').value||String(Date.now());let atual=alunos.find(a=>a.id===id);
+ let aluno=atual||{id,exames:[]};
+ Object.assign(aluno,{cbkc:$('cbkc').value.trim(),nome:$('nome').value.trim(),inicio:$('inicio').value,peso:$('peso').value,faixa:$('faixa').value.trim(),tamanho:$('tamanho').value});
+ const data=$('dataExame').value,graduacao=$('graduacao').value.trim(),aprovacao=$('aprovacao').value,obs=$('obs').value.trim();
+ const notas={};criterios.forEach((n,i)=>{let v=$('nota'+i).value.trim();if(v)notas[n]=v});const media=calcularMedia();
+ if(data||graduacao||aprovacao||obs||Object.keys(notas).length){aluno.exames=aluno.exames||[];aluno.exames.push({data,graduacao,aprovacao,obs,notas,media})}
+ if(atual){alunos=alunos.map(a=>a.id===id?aluno:a)}else{alunos.push(aluno)}
+ salvar();limpar();render();
+});
+function editar(id){let a=alunos.find(x=>x.id===id);if(!a)return;limpar();$('editId').value=a.id;$('cbkc').value=a.cbkc||'';$('nome').value=a.nome||'';$('inicio').value=a.inicio||'';$('peso').value=a.peso||'';$('faixa').value=a.faixa||'';$('tamanho').value=a.tamanho||'';$('tempo').value=tempoTreino(a.inicio);$('formTitle').textContent='Editar aluno';window.scrollTo({top:0,behavior:'smooth'})}
+function excluir(id){let a=alunos.find(x=>x.id===id);if(a&&confirm('Excluir o cadastro de '+a.nome+' e todo o histórico de exames?')){alunos=alunos.filter(x=>x.id!==id);salvar();render()}}
+function dataBR(d){if(!d)return 'Não informada';let p=d.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d}
+function render(){
+ let q=$('busca').value.toLocaleLowerCase('pt-BR');let filtrados=alunos.filter(a=>[a.nome,a.cbkc,a.faixa].join(' ').toLocaleLowerCase('pt-BR').includes(q));
+ $('total').textContent=alunos.length;$('exames').textContent=alunos.reduce((s,a)=>s+(a.exames||[]).length,0);$('aprovados').textContent=alunos.reduce((s,a)=>s+(a.exames||[]).filter(e=>e.aprovacao==='SIM').length,0);$('contador').textContent=filtrados.length+' registro(s)';
+ $('cards').innerHTML=filtrados.length?filtrados.map(a=>`<article class="student"><h3>${esc(a.nome)}</h3><div class="muted">CBKC: ${esc(a.cbkc||'Não informado')}</div><div class="pills"><span class="pill">${esc(a.faixa||'Faixa não informada')}</span><span class="pill">${esc(a.tamanho||'Tamanho não informado')}</span></div><div class="detail">Início: ${dataBR(a.inicio)}</div><div class="detail">Tempo de treino: ${esc(tempoTreino(a.inicio)||'Não informado')}</div><div class="detail">Peso: ${esc(a.peso||'Não informado')} ${a.peso?'kg':''}</div><div class="detail">Exames registrados: ${(a.exames||[]).length}</div>${(a.exames||[]).length?`<div class="examlist"><strong class="examlist-title">HISTÓRICO DE EXAMES</strong>${[...(a.exames||[])].reverse().map(e=>{const aprovado=e.aprovacao==='SIM',reprovado=e.aprovacao==='NÃO';return `<div class="examitem"><div class="examhead"><strong>${dataBR(e.data)}</strong><span class="exam-grade">${esc(e.graduacao||'Graduação não informada')}</span></div><div class="exam-summary"><div class="exam-metric"><small>Média do exame</small><b>${e.media===null||e.media===undefined?'Não calculada':Number(e.media).toFixed(2).replace('.',',')}</b></div><div class="exam-metric ${aprovado?'approved':reprovado?'rejected':''}"><small>Aprovação</small><b>${esc(e.aprovacao||'Não informada')}</b></div></div>${Object.keys(e.notas||{}).length?`<div class="exam-scores">${Object.entries(e.notas||{}).map(([k,v])=>`<div class="exam-score"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}${e.obs?`<div class="examnotes">${esc(e.obs)}</div>`:''}</div>`}).join('')}</div><div class="cardactions"><button class="btn secondary" onclick="editar('${a.id}')">Editar dados</button><button class="btn danger" onclick="excluir('${a.id}')">Excluir</button></div></article>`).join(''):'<div class="empty">Nenhum aluno encontrado. Cadastre o primeiro aluno pelo formulário.</div>';
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportar(){let blob=new Blob([JSON.stringify(alunos,null,2)],{type:'application/json'});let u=URL.createObjectURL(blob);let a=document.createElement('a');a.href=u;a.download='backup_alunos_IBAM.json';a.click();URL.revokeObjectURL(u)}
+function importar(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let dados=JSON.parse(r.result);if(!Array.isArray(dados))throw Error();if(confirm('Importar '+dados.length+' aluno(s)? Isso substituirá os dados atuais deste navegador.')){alunos=dados;salvar();render();alert('Backup importado com sucesso.')}}catch(e){alert('Arquivo inválido. Selecione um backup JSON exportado por este sistema.')}ev.target.value=''};r.readAsText(f)}
+render();
+</script>
+</body></html>
